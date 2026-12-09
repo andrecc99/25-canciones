@@ -1,0 +1,9 @@
+# Python's private library folder: anyone can rebuild it with pip install
+.venv/
+__pycache__/
+
+# old output name; the page now lives in docs/index.html
+memoria_25_canciones.html
+
+# Claude Code's local settings
+.claude/

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F0F23">
+<!-- Ask Google and other search engines not to list this page. -->
+<meta name="robots" content="noindex, nofollow">
+<title>25 días · 25 canciones</title>
+<!-- Fonts load from Google when online; offline the page falls back to system fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,300;1,400&family=Righteous&display=swap" rel="stylesheet">
+<style>
+  /* ---------- 1. Design tokens: every colour and font lives here, once ---------- */
+  :root {
+    --bg: #0F0F23;        /* page: deep night blue */
+    --card: #1B1B30;      /* tiles and the detail sheet */
+    --raised: #27273B;    /* empty bars, blank covers */
+    --line: #34344F;      /* thin borders */
+    --text: #F8FAFC;
+    --muted: #94A3B8;     /* secondary text, 6:1 contrast on --card */
+    --his: #7AA7E0;       /* André: light blue, readable on dark */
+    --hers: #F472B6;      /* Nao: pink */
+    --display: "Righteous", "Arial Black", Impact, sans-serif;
+    --body: "Poppins", "Helvetica Neue", Arial, sans-serif;
+    --radius: 12px;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.5;
+         background-color: var(--bg);
+         /* two soft glows, like stage lights: blue on the left, pink on the right */
+         background-image: radial-gradient(700px 420px at 10% -8%, rgba(122,167,224,.16), transparent 70%),
+                           radial-gradient(700px 420px at 90% -8%, rgba(244,114,182,.14), transparent 70%);
+         background-repeat: no-repeat; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 16px 56px; }
+  .i { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2;
+       stroke-linecap: round; stroke-linejoin: round; }
+  .i.solid { fill: currentColor; stroke: none; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+  /* ---------- 2. Header ---------- */
+  header { text-align: center; }
+  h1 { font-family: var(--display); font-weight: 400; font-size: clamp(38px, 10vw, 66px);
+       line-height: .95; margin: 0; letter-spacing: .5px; color: var(--text);
+       background: linear-gradient(90deg, var(--his), var(--text) 50%, var(--hers));
+       -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+       filter: drop-shadow(0 0 22px rgba(244,114,182,.25)); }
+  .sub { font-style: italic; font-weight: 300; color: var(--muted); margin: 14px 0 6px; }
+  .legend { display: flex; justify-content: center; gap: 10px; margin: 14px 0 4px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+          background: var(--card); border: 1px solid var(--line); font-weight: 500; font-size: 14px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+  .progress { height: 8px; background: var(--raised); border-radius: 4px; margin: 18px auto 8px;
+              max-width: 360px; overflow: hidden; }
+  .progress > div { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--his), var(--hers));
+                    box-shadow: 0 0 12px rgba(244,114,182,.6); }
+  .count { font-size: 13px; color: var(--muted); }
+
+  /* ---------- 3. Buttons ---------- */
+  .pill { display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+          min-height: 44px; padding: 0 18px; border-radius: 999px; cursor: pointer;
+          font: 500 14px var(--body); color: var(--text); background: var(--card);
+          border: 1px solid var(--line); transition: background .2s, border-color .2s; }
+  .pill:hover { background: var(--raised); border-color: var(--muted); }
+  .toolbar { margin: 20px 0 16px; display: flex; justify-content: center; gap: 10px; }
+
+  /* ---------- 4. The 5x5 grid ---------- */
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(4px, 1.4vw, 8px); }
+  .cell { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: clamp(6px, 1.6vw, var(--radius));
+          display: flex; align-items: center; justify-content: center; text-align: center;
+          padding: 6px; font: 600 clamp(8px, 1.9vw, 12px)/1.25 var(--body); text-transform: uppercase;
+          color: var(--text); background: var(--card); border: 1px solid var(--line);
+          animation: rise .45s var(--ease) both; animation-delay: calc(var(--i) * 25ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.95); } }
+  .cell .num { position: absolute; top: 4px; left: 7px; font: 400 clamp(10px, 2.2vw, 13px) var(--display);
+               color: var(--muted); }
+  button.cell { cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s var(--ease); }
+  button.cell:hover { border-color: var(--hers); box-shadow: 0 0 18px rgba(244,114,182,.25); }
+  button.cell:active { transform: scale(.97); }
+  .cell .hint { position: absolute; bottom: 5px; right: 6px; color: var(--hers); font-size: clamp(10px, 2.4vw, 14px); }
+  .cell.future { color: var(--muted); opacity: .45; }
+  .cell.today { border: 1.5px dashed var(--hers); color: var(--text); }
+  .cell .tag { position: absolute; bottom: 4px; left: 0; right: 0; font: 400 clamp(8px, 1.8vw, 11px) var(--display);
+               color: var(--hers); letter-spacing: 1px; }
+
+  /* the reveal: two covers fade in side by side */
+  .covers { position: absolute; inset: 0; display: flex; opacity: 0; transform: scale(1.08);
+            transition: opacity .35s var(--ease), transform .35s var(--ease); pointer-events: none; }
+  .covers img, .covers .blank { width: 50%; height: 100%; object-fit: cover; background: var(--raised); }
+  .covers > :first-child { border-right: 1px solid var(--bg); }
+  .revealed .covers { opacity: 1; transform: none; }
+  .revealed .hint { display: none; }
+  .revealed .label { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 14px 4px 4px;
+                     background: linear-gradient(transparent, rgba(15,15,35,.92)); font-size: clamp(6px, 1.4vw, 9.5px); }
+  .revealed .num { z-index: 1; color: var(--text); text-shadow: 0 1px 4px #000; }
+
+  /* ---------- 5. Detail sheet (bottom sheet on phones, centred card on bigger screens) ---------- */
+  .overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: flex-end; justify-content: center;
+             background: rgba(5,5,15,.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .overlay.open { display: flex; }
+  .sheet { position: relative; width: 100%; max-width: 620px; max-height: 92vh; overflow: auto;
+           background: var(--card); border: 1px solid var(--line); border-radius: 22px 22px 0 0;
+           padding: 22px 18px calc(20px + env(safe-area-inset-bottom));
+           animation: up .3s var(--ease); }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  @media (min-width: 640px) {
+    .overlay { align-items: center; padding: 16px; }
+    .sheet { border-radius: 22px; padding: 26px; }
+  }
+  .sheet h2 { margin: 0 44px 2px 0; font: 400 clamp(20px, 5vw, 26px)/1.15 var(--display); }
+  .sheet .day { color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+  .close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%;
+           display: grid; place-items: center; border: 0; background: var(--raised); color: var(--text);
+           font-size: 20px; cursor: pointer; }
+  .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: start; margin-top: 18px; }
+  .vs .mid { align-self: center; font: 400 18px var(--display); color: var(--muted); }
+  .side.his { --side: var(--his); } .side.hers { --side: var(--hers); }
+  .side h3 { margin: 0 0 10px; font: 400 16px var(--display); color: var(--side); letter-spacing: .5px; }
+  .side .t { font-weight: 600; margin-top: 12px; font-size: 15px; line-height: 1.3; }
+  .side .a { color: var(--muted); font-size: 13px; }
+  .side .note { font-style: italic; font-weight: 300; font-size: 14px; margin-top: 8px; color: var(--text); }
+  .side a.open { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px;
+                 color: var(--muted); text-underline-offset: 3px; }
+  .side a.open:hover { color: var(--text); }
+
+  /* the cover; while its preview plays it turns into a spinning record */
+  .disc { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--raised);
+          transition: border-radius .45s var(--ease), box-shadow .3s; }
+  .disc img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .disc::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .45s;   /* grooves */
+                  background: repeating-radial-gradient(circle, transparent 0 3px, rgba(0,0,0,.18) 3px 4px); }
+  .disc::after { content: ""; position: absolute; inset: 41%; border-radius: 50%; opacity: 0;           /* centre hole */
+                 background: var(--card); box-shadow: 0 0 0 5px rgba(255,255,255,.12); transition: opacity .45s; }
+  .playing .disc { border-radius: 50%; box-shadow: 0 0 0 2px var(--side), 0 0 30px var(--side);
+                   animation: spin 5s linear infinite; }
+  .playing .disc::before, .playing .disc::after { opacity: 1; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 30-second preview button; --p (0 to 100) fills it from left to right while it plays */
+  .side button.play { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+                      min-height: 44px; margin-top: 12px; cursor: pointer; border-radius: 999px;
+                      font: 600 14px var(--body); color: var(--side); border: 1.5px solid var(--side);
+                      background: linear-gradient(90deg, rgba(255,255,255,.12) calc(var(--p, 0) * 1%), transparent 0); }
+  .side button.play:hover { background-color: rgba(255,255,255,.05); }
+
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+  footer { display: flex; align-items: center; justify-content: center; gap: 6px;
+           color: var(--muted); font-size: 13px; margin-top: 28px; }
+  footer .i { color: var(--hers); }
+
+  /* People who turned on "reduce motion" in their phone settings get no animation. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>25 DÍAS<br>25 CANCIONES</h1>
+    <p class="sub">Una canción al día, para no olvidar ninguna.</p>
+    <div class="legend" id="legend"></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="count" id="count"></div>
+  </header>
+  <div class="toolbar">
+    <button class="pill" id="revealAll">Revelar todo</button>
+    <button class="pill" id="hideAll">Ocultar todo</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer id="footer"></footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sPrompt">
+    <button class="close" id="close" aria-label="Cerrar">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="day" id="sDay"></div>
+    <h2 id="sPrompt"></h2>
+    <div class="vs">
+      <div class="side his" id="sHis"></div>
+      <div class="mid">vs</div>
+      <div class="side hers" id="sHers"></div>
+    </div>
+    <div class="nav">
+      <button class="pill" id="prev">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> anterior
+      </button>
+      <button class="pill" id="next">
+        siguiente <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// build_page.py replaces the next line with the real data.
+const DATA = /*__DATA__*/null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Small SVG icons (drawn as lines, Lucide style) instead of emoji or text symbols.
+const ICONS = {
+  note:  '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  play:  '<path class="solid" d="M7 4.5v15l12.5-7.5z"/>',
+  pause: '<path class="solid" d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+  out:   '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  heart: '<path class="solid" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3.1 4 7 4c2.1 0 3.7 1.2 5 3 1.3-1.8 2.9-3 5-3 3.9 0 6.1 4.2 4.6 7.7C19.5 16.4 12 21 12 21z"/>',
+};
+const icon = (name) => `<svg class="i${/solid/.test(ICONS[name]) ? " solid" : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+const days = DATA.days;
+const isFilled = d => d.his || d.hers;
+const filledDays = days.filter(isFilled);
+const todayIdx = days.findIndex(d => !isFilled(d));
+let current = null;
+
+$("legend").innerHTML =
+  `<span class="chip"><span class="dot" style="background:var(--his);color:var(--his)"></span>${esc(DATA.his_name)}</span>` +
+  `<span class="chip"><span class="dot" style="background:var(--hers);color:var(--hers)"></span>${esc(DATA.hers_name)}</span>`;
+$("bar").style.width = (filledDays.length / 25 * 100) + "%";
+$("count").textContent = `${filledDays.length} de 25 días · ${filledDays.length * 2} canciones`;
+$("footer").innerHTML = filledDays.length === 25 ? `Reto completado ${icon("heart")}` : "Seguimos…";
+
+function coverHtml(song) {
+  return song && song.cover ? `<img src="${song.cover}" alt="">` : `<div class="blank"></div>`;
+}
+
+days.forEach((d, i) => {
+  // Filled days are real <button>s, so they work with a keyboard and screen readers too.
+  const cell = document.createElement(isFilled(d) ? "button" : "div");
+  cell.className = "cell " + (isFilled(d) ? "filled" : (i === todayIdx ? "today" : "future"));
+  cell.style.setProperty("--i", i);  // used for the staggered entrance animation
+  cell.innerHTML = `<span class="num">${d.day}</span><span class="label">${esc(d.prompt)}</span>` +
+    (isFilled(d) ? `<span class="hint">${icon("note")}</span><div class="covers">${coverHtml(d.his)}${coverHtml(d.hers)}</div>`
+                 : (i === todayIdx ? `<span class="tag">HOY</span>` : ""));
+  if (isFilled(d)) {
+    cell.type = "button";
+    cell.setAttribute("aria-label", `Día ${d.day}: ${d.prompt}`);
+    // first tap reveals the two covers, second tap opens the detail sheet
+    cell.addEventListener("click", () => {
+      if (!cell.classList.contains("revealed")) cell.classList.add("revealed");
+      else openSheet(i);
+    });
+  }
+  $("grid").appendChild(cell);
+});
+
+function sideHtml(song, name, note) {
+  if (!song) return `<h3>${esc(name)}</h3><div class="a">Sin canción todavía</div>`;
+  const where = song.source === "spotify" ? "Spotify" : "YouTube";
+  return `<h3>${esc(name)}</h3>
+    <div class="disc">${song.cover ? `<img src="${song.cover}" alt="Portada de ${esc(song.title)}">` : ""}</div>
+    ${song.preview ? `<button class="play" data-src="${esc(song.preview)}">${icon("play")} 30 s</button>` : ""}
+    <div class="t">${esc(song.title || "Canción")}</div>
+    <div class="a">${esc(song.artist)}</div>
+    ${note ? `<div class="note">“${esc(note)}”</div>` : ""}
+    <a class="open" href="${esc(song.url)}" target="_blank" rel="noopener">Escuchar en ${where} ${icon("out")}</a>`;
+}
+
+// --- 30-second preview: one shared player, so only one clip plays at a time ---
+const player = new Audio();
+let playingBtn = null;
+function stopPreview() {
+  player.pause();
+  if (playingBtn) {
+    playingBtn.innerHTML = `${icon("play")} 30 s`;
+    playingBtn.style.setProperty("--p", 0);
+    playingBtn.closest(".side").classList.remove("playing");  // the record stops spinning
+  }
+  playingBtn = null;
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("button.play");
+  if (!btn) return;
+  const same = btn === playingBtn;
+  stopPreview();
+  if (same) return;  // second tap on the same button = stop
+  playingBtn = btn;
+  btn.innerHTML = `${icon("pause")} pausa`;
+  btn.closest(".side").classList.add("playing");             // the cover turns into a spinning record
+  player.src = btn.dataset.src;
+  player.play().catch(() => { stopPreview(); btn.textContent = "sin conexión"; });
+});
+player.addEventListener("timeupdate", () => {
+  if (playingBtn && player.duration) playingBtn.style.setProperty("--p", player.currentTime / player.duration * 100);
+});
+player.addEventListener("ended", stopPreview);
+
+function closeSheet() { stopPreview(); $("overlay").classList.remove("open"); }
+
+function openSheet(i) {
+  stopPreview();
+  current = i;
+  const d = days[i];
+  $("sDay").textContent = `Día ${d.day}`;
+  $("sPrompt").textContent = d.prompt;
+  $("sHis").innerHTML = sideHtml(d.his, DATA.his_name, d.his_note);
+  $("sHers").innerHTML = sideHtml(d.hers, DATA.hers_name, d.hers_note);
+  $("overlay").classList.add("open");
+}
+function step(dir) {
+  let i = current;
+  do { i = (i + dir + 25) % 25; } while (!isFilled(days[i]));
+  document.querySelectorAll(".cell")[i].classList.add("revealed");
+  openSheet(i);
+}
+$("prev").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("close").onclick = closeSheet;
+$("overlay").onclick = (e) => { if (e.target === $("overlay")) closeSheet(); };
+document.addEventListener("keydown", (e) => {
+  if (!$("overlay").classList.contains("open")) return;
+  if (e.key === "Escape") closeSheet();
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+$("revealAll").onclick = () => document.querySelectorAll(".cell.filled").forEach(c => c.classList.add("revealed"));
+$("hideAll").onclick = () => document.querySelectorAll(".cell.filled").forEach(c => c.classList.remove("revealed"));
+</script>
+</body>
+</html>
