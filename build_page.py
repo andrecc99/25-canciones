@@ -18,6 +18,7 @@ import html
 import json
 import re
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -29,6 +30,7 @@ import requests
 HIS_NAME = "André"
 HERS_NAME = "Nao"
 TITLE = "25 días · 25 canciones"
+START_DATE = date(2026, 11, 21)  # day 1 of the challenge; each next song is one day later
 
 HERE = Path(__file__).parent
 CSV_PATH = HERE / "songs.csv"
@@ -216,6 +218,9 @@ def main() -> None:
         print(f"Day {row.day}: {row.prompt}")
         days.append({
             "day": int(row.day),
+            # day 1 -> START_DATE, day 2 -> one day later... (like start + days(day - 1) in lubridate)
+            # .isoformat() writes it as "2026-11-21"; the page turns that into Spanish text.
+            "date": (START_DATE + timedelta(days=int(row.day) - 1)).isoformat(),
             "prompt": row.prompt,
             "his": get_song(parse_link(row.his_link), cache),
             "hers": get_song(parse_link(row.hers_link), cache),

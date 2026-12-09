@@ -160,7 +160,7 @@
 <div class="wrap">
   <header>
     <h1>25 DÍAS<br>25 CANCIONES</h1>
-    <p class="sub">Una canción al día, para no olvidar ninguna.</p>
+    <p class="sub" id="dates"></p>
     <div class="legend" id="legend"></div>
     <div class="progress"><div id="bar"></div></div>
     <div class="count" id="count"></div>
@@ -224,7 +224,13 @@ $("legend").innerHTML =
   `<span class="chip"><span class="dot" style="background:var(--hers);color:var(--hers)"></span>${esc(DATA.hers_name)}</span>`;
 $("bar").style.width = (filledDays.length / 25 * 100) + "%";
 $("count").textContent = `${filledDays.length} de 25 días · ${filledDays.length * 2} canciones`;
-$("footer").innerHTML = filledDays.length === 25 ? `Reto completado ${icon("heart")}` : "Seguimos…";
+$("footer").innerHTML = filledDays.length === 25 ? `Reto completado ${icon("heart")}` : "";
+
+// Dates come from Python as "2026-11-21"; the browser writes them in Spanish.
+// (Noon avoids a time-zone shift to the day before.)
+const fmtDate = (iso, opts) => new Date(iso + "T12:00").toLocaleDateString("es", opts);
+$("dates").textContent = `${fmtDate(days[0].date, { day: "numeric", month: "long" })} – ` +
+                         fmtDate(days[days.length - 1].date, { day: "numeric", month: "long", year: "numeric" });
 
 function coverHtml(song) {
   return song && song.cover ? `<img src="${song.cover}" alt="">` : `<div class="blank"></div>`;
@@ -297,7 +303,7 @@ function openSheet(i) {
   stopPreview();
   current = i;
   const d = days[i];
-  $("sDay").textContent = `Día ${d.day}`;
+  $("sDay").textContent = `Día ${d.day} · ${fmtDate(d.date, { weekday: "long", day: "numeric", month: "long" })}`;
   $("sPrompt").textContent = d.prompt;
   $("sHis").innerHTML = sideHtml(d.his, DATA.his_name, d.his_note);
   $("sHers").innerHTML = sideHtml(d.hers, DATA.hers_name, d.hers_note);
